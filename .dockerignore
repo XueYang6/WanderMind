@@ -1,6 +1,8 @@
 .git
 .env
 .env.*
+!.env.example
+sync.env
 node_modules
 frontend/node_modules
 frontend/.nuxt

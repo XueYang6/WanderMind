@@ -6,7 +6,7 @@
     "bootstrap": "bash scripts/bootstrap.sh",
     "dev": "concurrently -n frontend,backend -c cyan,magenta \"pnpm dev:frontend\" \"pnpm dev:backend\"",
     "dev:frontend": "pnpm --filter @wandermind/frontend dev",
-    "dev:backend": "backend/.venv/bin/python -m uvicorn wandermind_api.main:app --app-dir backend/src --reload --reload-dir backend --loop asyncio --port 8000",
+    "dev:backend": "pnpm db:migrate && backend/.venv/bin/python -m uvicorn wandermind_api.main:app --app-dir backend/src --reload --reload-dir backend --loop asyncio --port 8000",
     "build": "pnpm build:frontend",
     "build:frontend": "pnpm --filter @wandermind/frontend build",
     "lint": "pnpm lint:frontend && pnpm lint:backend",
@@ -15,7 +15,13 @@
     "typecheck": "pnpm --filter @wandermind/frontend typecheck",
     "test": "pnpm test:backend",
     "test:backend": "backend/.venv/bin/python -m pytest backend/tests",
-    "check": "pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "docker:start": "./docker-start.sh",
+    "docker:stop": "./docker-start.sh stop",
+    "docker:status": "./docker-start.sh status",
+    "docker:logs": "./docker-start.sh logs",
+    "sync:push": "./sync.sh --push",
+    "db:migrate": "backend/.venv/bin/python -m alembic -c backend/alembic.ini upgrade head"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

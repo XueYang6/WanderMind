@@ -51,7 +51,7 @@ useSeoMeta({ title: 'Agent Lab', description: '调用与实验 WanderMind 的个
       <div v-if="!agentStatus?.configured" class="agent-empty">
         <span>✦</span>
         <h2>先连接一个模型</h2>
-        <p>在 <code>backend/.env</code> 中设置 <code>LLM_MODEL</code> 与相应提供方密钥，然后重启后端。</p>
+        <p>在根目录 <code>.env</code> 中设置 <code>LLM_MODEL</code> 与相应提供方密钥，然后重启后端。</p>
       </div>
       <div v-else class="agent-chat">
         <div v-if="answer" class="agent-answer">{{ answer }}</div>

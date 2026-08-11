@@ -12,6 +12,21 @@ async def test_health(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
+async def test_default_cors_allows_any_origin(client: AsyncClient) -> None:
+    response = await client.options(
+        "/api/v1/health",
+        headers={
+            "Origin": "https://public-client.example.com",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "*"
+    assert "access-control-allow-credentials" not in response.headers
+
+
+@pytest.mark.asyncio
 async def test_seeded_content_can_be_filtered(client: AsyncClient) -> None:
     response = await client.get("/api/v1/content", params={"kind": "knowledge"})
 

@@ -30,3 +30,8 @@ backend/data/
 .DS_Store
 .idea/
 .vscode/
+.wandermind-docker-start.lock
+.wandermind-docker-start.lock.d/
+.wandermind-sync.lock.d/
+.deploy/
+sync.env

@@ -15,9 +15,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        database = Database(app_settings.database_url)
+        database = Database(app_settings.resolved_database_url)
         application.state.database = database
-        await database.initialize()
+        if app_settings.environment in {"development", "test"}:
+            await database.initialize()
         async with database.session_factory() as session:
             await seed_content(session)
         yield
@@ -33,7 +34,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_middleware(
         CORSMiddleware,
         allow_origins=app_settings.cors_origins,
-        allow_credentials=True,
+        allow_credentials="*" not in app_settings.cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
     )

@@ -13,7 +13,7 @@ async def client(tmp_path: Path) -> AsyncIterator[AsyncClient]:
     settings = Settings(
         environment="test",
         database_url=f"sqlite+aiosqlite:///{tmp_path / 'test.db'}",
-        cors_origins=["http://test"],
+        cors_origins="",
         llm_model=None,
     )
     app = create_app(settings)

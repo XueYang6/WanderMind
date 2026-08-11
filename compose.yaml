@@ -1,27 +1,97 @@
 services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: ${POSTGRES_MEMORY_LIMIT:-384m}
+    cpus: ${POSTGRES_CPU_LIMIT:-0.75}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wandermind}
+      POSTGRES_USER: ${POSTGRES_USER:-wandermind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wandermind-local-password}
+    ports:
+      - "${POSTGRES_BIND_HOST:-127.0.0.1}:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    shm_size: 128mb
+
   backend:
+    image: ${BACKEND_IMAGE:-wandermind/backend:local}
     build:
       context: ./backend
+    init: true
+    restart: unless-stopped
+    mem_limit: ${BACKEND_MEMORY_LIMIT:-768m}
+    cpus: ${BACKEND_CPU_LIMIT:-1.0}
     environment:
-      DATABASE_URL: sqlite+aiosqlite:////data/wandermind.db
-      CORS_ORIGINS: '["http://localhost:3000"]'
+      ENVIRONMENT: container
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-wandermind}
+      POSTGRES_USER: ${POSTGRES_USER:-wandermind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wandermind-local-password}
+      CORS_ORIGINS: '${CORS_ORIGINS:-}'
+      COS_REGION: ${COS_REGION:-}
+      COS_BUCKET: ${COS_BUCKET:-}
+      COS_PUBLIC_BASE_URL: ${COS_PUBLIC_BASE_URL:-}
+      COS_SECRET_ID: ${COS_SECRET_ID:-}
+      COS_SECRET_KEY: ${COS_SECRET_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
-      - "8000:8000"
-    volumes:
-      - backend-data:/data
+      - "${BIND_HOST:-0.0.0.0}:${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
 
   frontend:
+    image: ${FRONTEND_IMAGE:-wandermind/frontend:local}
     build:
       context: .
       dockerfile: frontend/Dockerfile
+    init: true
+    restart: unless-stopped
+    mem_limit: ${FRONTEND_MEMORY_LIMIT:-384m}
+    cpus: ${FRONTEND_CPU_LIMIT:-0.5}
     environment:
       NUXT_API_PROXY_TARGET: http://backend:8000
+      NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-/api/v1}
+      NUXT_PUBLIC_COS_BASE_URL: ${NUXT_PUBLIC_COS_BASE_URL:-/cos}
+      NUXT_COS_PROXY_TARGET: ${NUXT_COS_PROXY_TARGET:-}
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     ports:
-      - "3000:3000"
+      - "${BIND_HOST:-0.0.0.0}:${FRONTEND_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
 
 volumes:
-  backend-data:
+  postgres-data:

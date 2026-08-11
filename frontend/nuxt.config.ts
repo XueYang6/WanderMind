@@ -11,8 +11,10 @@ export default defineNuxtConfig({
     fallback: 'light',
   },
   runtimeConfig: {
+    cosProxyTarget: '',
     public: {
       apiBase: '/api/v1',
+      cosBaseUrl: '/cos',
     },
   },
   routeRules: {

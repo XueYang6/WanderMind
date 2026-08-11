@@ -23,12 +23,8 @@ fi
 "$WM_ROOT/backend/.venv/bin/python" -m pip install --upgrade pip
 "$WM_ROOT/backend/.venv/bin/python" -m pip install -e "$WM_ROOT/backend[dev,openai]"
 
-if [[ ! -f "$WM_ROOT/backend/.env" ]]; then
-  cp "$WM_ROOT/backend/.env.example" "$WM_ROOT/backend/.env"
-fi
-
-if [[ ! -f "$WM_ROOT/frontend/.env" ]]; then
-  cp "$WM_ROOT/frontend/.env.example" "$WM_ROOT/frontend/.env"
+if [[ ! -f "$WM_ROOT/.env" ]]; then
+  cp "$WM_ROOT/.env.example" "$WM_ROOT/.env"
 fi
 
 echo "初始化完成。运行 pnpm dev 启动 WanderMind。"
