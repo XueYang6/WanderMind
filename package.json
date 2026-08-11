@@ -1,0 +1,23 @@
+{
+  "name": "wandermind",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "bootstrap": "bash scripts/bootstrap.sh",
+    "dev": "concurrently -n frontend,backend -c cyan,magenta \"pnpm dev:frontend\" \"pnpm dev:backend\"",
+    "dev:frontend": "pnpm --filter @wandermind/frontend dev",
+    "dev:backend": "backend/.venv/bin/python -m uvicorn wandermind_api.main:app --app-dir backend/src --reload --reload-dir backend --loop asyncio --port 8000",
+    "build": "pnpm build:frontend",
+    "build:frontend": "pnpm --filter @wandermind/frontend build",
+    "lint": "pnpm lint:frontend && pnpm lint:backend",
+    "lint:frontend": "pnpm --filter @wandermind/frontend lint",
+    "lint:backend": "backend/.venv/bin/python -m ruff check backend",
+    "typecheck": "pnpm --filter @wandermind/frontend typecheck",
+    "test": "pnpm test:backend",
+    "test:backend": "backend/.venv/bin/python -m pytest backend/tests",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

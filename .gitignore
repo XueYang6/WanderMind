@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.venv/
+backend/.venv/
+
+# Build output
+.nuxt/
+.output/
+dist/
+coverage/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local data and secrets
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+data/
+backend/data/
+
+# Editors / operating systems
+.DS_Store
+.idea/
+.vscode/
