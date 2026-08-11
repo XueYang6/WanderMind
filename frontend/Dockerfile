@@ -6,9 +6,10 @@ WORKDIR /workspace
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .env.example ./
 RUN cp .env.example .env
 COPY frontend/package.json ./frontend/package.json
-RUN pnpm install --frozen-lockfile --filter @wandermind/frontend...
+RUN pnpm install --frozen-lockfile --filter @wandermind/frontend... --ignore-scripts
 
 COPY frontend ./frontend
+RUN pnpm --filter @wandermind/frontend exec nuxt prepare
 RUN pnpm --filter @wandermind/frontend build
 
 FROM node:24-alpine AS runtime
