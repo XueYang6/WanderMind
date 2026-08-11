@@ -247,7 +247,7 @@ push_release() {
     PUSH_WORK_DIR="$work_dir"
     PUSH_REMOTE_STAGING="$remote_staging"
 
-    log "🏗️  创建临时 Buildx 构建器（目标平台: $TARGET_PLATFORM）..."
+    log "🏗️  创建临时 Buildx 构建器（目标平台: ${TARGET_PLATFORM}）..."
     docker buildx create \
         --name "$builder_name" \
         --driver docker-container \
@@ -372,7 +372,7 @@ ensure_server_env() {
     local configured_password=""
 
     if [ ! -f "$server_env" ]; then
-        fail "服务器缺少 $server_env；请在云服务器单独创建配置，sync.sh 不会上传或覆盖 .env"
+        fail "服务器缺少 ${server_env}；请在云服务器单独创建配置，sync.sh 不会上传或覆盖 .env"
     fi
 
     configured_password="$(read_env_value POSTGRES_PASSWORD "$server_env")"
@@ -507,7 +507,7 @@ deploy_release() {
     PUBLIC_HOST="${release_public_host:-$PUBLIC_HOST}"
     actual_platform="$(platform_for_machine)"
     [ "$expected_platform" = "$actual_platform" ] \
-        || fail "镜像平台为 $expected_platform，但服务器为 $actual_platform"
+        || fail "镜像平台为 ${expected_platform}，但服务器为 ${actual_platform}"
 
     archive_name="wandermind-images-$release.tar.gz"
     if [ -f "$bundle_dir/$archive_name" ]; then
